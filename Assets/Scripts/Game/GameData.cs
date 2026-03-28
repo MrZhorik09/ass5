@@ -16,12 +16,7 @@ namespace OmniumLessons
 	public class GameData : ScriptableObject
 	{
 		[SerializeField] private float gameTimeMinutesMax = 15;
-
-		[Space(10), Header("Experience progress")]
-		[SerializeField]
-		private int baseExperience = 20;
-		[SerializeField]
-		private int grownRate = 10;
+		[SerializeField] private ProgressionConfig progressionConfig;
         
 		[Space(10), Header("SpawnLogic")]
 		[SerializeField]
@@ -34,12 +29,9 @@ namespace OmniumLessons
         
 		public float GameTimeMinutesMax => 
 			gameTimeMinutesMax;
-        
-		public int BaseExperience => 
-			baseExperience;
-        
-		public int GrownRate => 
-			grownRate;
+
+		public ProgressionConfig ProgressionConfig =>
+			progressionConfig;
         
 		public float GameTimeSecondsMax => 
 			gameTimeMinutesMax * 60;

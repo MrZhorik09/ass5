@@ -9,6 +9,8 @@ namespace OmniumLessons
         [SerializeField] private TMP_Text healthText;
         [SerializeField] private Slider healthSlider;
         [Space] [SerializeField] private Slider experienceSlider;
+        [SerializeField] private TMP_Text levelText;
+        [SerializeField] private TMP_Text experienceText;
         [Space] [SerializeField] private TMP_Text timerText;
         [SerializeField] private TMP_Text scoreText;
 
@@ -19,6 +21,7 @@ namespace OmniumLessons
         {
             base.OpenStart();
             ApplyPortraitLayout();
+            EnsureProgressionTexts();
 
             if (_currentPlayer != null && _currentPlayer.LiveComponent != null)
                 _currentPlayer.LiveComponent.OnCharacterHealthChange -= UpdateHealthVisual;
@@ -33,7 +36,9 @@ namespace OmniumLessons
 
             ScoreChangeHandler(GameManager.Instance.ScoreManager.GameScore);
             GameManager.Instance.ScoreManager.OnScoreChanged += ScoreChangeHandler;
+            GameManager.Instance.ProgressionManager.OnProgressChanged += UpdateProgressionVisual;
 
+            UpdateProgressionVisual();
             UpdateTimer();
         }
 
@@ -42,6 +47,7 @@ namespace OmniumLessons
             base.CloseStart();
 
             GameManager.Instance.ScoreManager.OnScoreChanged -= ScoreChangeHandler;
+            GameManager.Instance.ProgressionManager.OnProgressChanged -= UpdateProgressionVisual;
 
             if (_currentPlayer != null && _currentPlayer.LiveComponent != null)
             {
@@ -77,10 +83,39 @@ namespace OmniumLessons
             }
         }
 
-        private void UpdateExperience(int value, int maxValue)
+        private void UpdateProgressionVisual()
         {
-            experienceSlider.maxValue = maxValue;
-            experienceSlider.value = value;
+            ProgressionManager progressionManager = GameManager.Instance.ProgressionManager;
+            if (progressionManager == null)
+                return;
+
+            if (levelText != null)
+                levelText.text = "LV " + progressionManager.CurrentLevel;
+
+            if (progressionManager.IsMaxLevel)
+            {
+                if (experienceSlider != null)
+                {
+                    experienceSlider.maxValue = 1;
+                    experienceSlider.value = 1;
+                }
+
+                if (experienceText != null)
+                    experienceText.text = "MAX";
+
+                return;
+            }
+
+            int currentValue = progressionManager.ExperienceIntoCurrentLevel;
+            int maxValue = progressionManager.ExperienceRequiredForNextLevel;
+            if (experienceSlider != null)
+            {
+                experienceSlider.maxValue = Mathf.Max(1, maxValue);
+                experienceSlider.value = Mathf.Clamp(currentValue, 0, experienceSlider.maxValue);
+            }
+
+            if (experienceText != null)
+                experienceText.text = progressionManager.CurrentExperience + "/" + progressionManager.NextLevelRequiredExperience;
         }
 
         private void Update()
@@ -139,6 +174,16 @@ namespace OmniumLessons
                 scoreRoot.sizeDelta = new Vector2(280f, 84f);
             }
 
+            RectTransform experienceRoot = experienceSlider != null ? experienceSlider.transform as RectTransform : null;
+            if (experienceRoot != null)
+            {
+                experienceRoot.anchorMin = new Vector2(0.5f, 1f);
+                experienceRoot.anchorMax = new Vector2(0.5f, 1f);
+                experienceRoot.pivot = new Vector2(0.5f, 1f);
+                experienceRoot.anchoredPosition = new Vector2(0f, -56f);
+                experienceRoot.sizeDelta = new Vector2(420f, 56f);
+            }
+
             StickMover stickMover = GetComponentInChildren<StickMover>(true);
             if (stickMover != null)
             {
@@ -149,6 +194,56 @@ namespace OmniumLessons
                 stickRoot.anchoredPosition = new Vector2(0f, 240f);
                 stickRoot.sizeDelta = new Vector2(320f, 320f);
             }
+        }
+
+        private void EnsureProgressionTexts()
+        {
+            if (experienceSlider == null)
+                return;
+
+            TMP_FontAsset fontAsset = timerText != null ? timerText.font : healthText != null ? healthText.font : null;
+            Material fontMaterial = timerText != null ? timerText.fontSharedMaterial : healthText != null ? healthText.fontSharedMaterial : null;
+
+            if (levelText == null)
+            {
+                levelText = CreateProgressionText("LevelText", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(12f, -8f), TextAlignmentOptions.TopLeft, fontAsset, fontMaterial);
+            }
+
+            if (experienceText == null)
+            {
+                experienceText = CreateProgressionText("ExperienceText", new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(1f, 1f), new Vector2(-12f, -8f), TextAlignmentOptions.TopRight, fontAsset, fontMaterial);
+            }
+        }
+
+        private TMP_Text CreateProgressionText(
+            string objectName,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            Vector2 pivot,
+            Vector2 anchoredPosition,
+            TextAlignmentOptions alignment,
+            TMP_FontAsset fontAsset,
+            Material fontMaterial)
+        {
+            GameObject textObject = new GameObject(objectName, typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+            textObject.transform.SetParent(experienceSlider.transform, false);
+
+            RectTransform rectTransform = textObject.GetComponent<RectTransform>();
+            rectTransform.anchorMin = anchorMin;
+            rectTransform.anchorMax = anchorMax;
+            rectTransform.pivot = pivot;
+            rectTransform.anchoredPosition = anchoredPosition;
+            rectTransform.sizeDelta = new Vector2(180f, 36f);
+
+            TextMeshProUGUI tmpText = textObject.GetComponent<TextMeshProUGUI>();
+            tmpText.font = fontAsset;
+            tmpText.fontSharedMaterial = fontMaterial;
+            tmpText.fontSize = timerText != null ? timerText.fontSize * 0.75f : 28f;
+            tmpText.color = timerText != null ? timerText.color : Color.white;
+            tmpText.alignment = alignment;
+            tmpText.raycastTarget = false;
+
+            return tmpText;
         }
     }
 }

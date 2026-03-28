@@ -1965,7 +1965,7 @@ MonoBehaviour:
   hiddenAnimationName: Hidden
   healthText: {fileID: 1009251210}
   healthSlider: {fileID: 900223776}
-  experienceSlider: {fileID: 900223776}
+  experienceSlider: {fileID: 1028688397}
   timerText: {fileID: 1002785854}
   scoreText: {fileID: 2094251406}
 --- !u!114 &827317269

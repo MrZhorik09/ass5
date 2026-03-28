@@ -23,6 +23,7 @@ namespace OmniumLessons
 
         public static GameManager Instance { get; private set; }
         public ScoreManager ScoreManager { get; private set; }
+        public ProgressionManager ProgressionManager { get; private set; }
         public WindowsService WindowsService => _windowsService;
         public CharacterFactory CharacterFactory => _characterFactory;
         public EffectsFactory EffectsFactory => _effectsFactory;
@@ -50,6 +51,7 @@ namespace OmniumLessons
         private void Initialize()
         {
             ScoreManager = new ScoreManager();
+            ProgressionManager = new ProgressionManager(_gameData.ProgressionConfig);
             _windowsService.Initialize();
         }
 
@@ -74,6 +76,7 @@ namespace OmniumLessons
             _gameTimeSec = 0f;
             _timeBetweenEnemySpawn = _gameData.TimeBetweenEnemySpawn;
             ScoreManager.StartGame();
+            ProgressionManager.StartGame();
 
             WindowsService.ShowWindow<GameplayWindow>(false);
 
@@ -125,6 +128,7 @@ namespace OmniumLessons
                     break;
                 case CharacterType.DefaultEnemy:
                     ScoreManager.AddScore(deathCharacter.CharacterData.ScoreCost);
+                    ProgressionManager.AddExperience(Mathf.Max(0, deathCharacter.CharacterData.ScoreCost));
                     _timeBetweenEnemySpawn = 0f;
                     break;
             }

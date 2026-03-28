@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: GameData
   m_EditorClassIdentifier: 
   gameTimeMinutesMax: 15
-  baseExperience: 20
-  grownRate: 10
+  progressionConfig: {fileID: 11400000, guid: a12c74c3d7b84ac09c56ceaf4141d0a3, type: 2}
   timeBetweenEnemySpawn: 2
   minEnemySpawnOffset: 5
   maxEnemySpawnOffset: 15
